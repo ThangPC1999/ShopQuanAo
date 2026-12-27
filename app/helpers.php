@@ -56,7 +56,7 @@ function setting(string $k): string {
     static $all;
     $all ??= array_column(rows('SELECT k, v FROM settings'), 'v', 'k');
     $defaults = ['shop_name' => 'Shop Quần Áo', 'hotline' => '', 'address' => '', 'shipping_fee' => '30000',
-        'free_ship_from' => '500000', 'bank_info' => '', 'low_stock' => '5', 'color' => '#1f4d3a', 'logo' => ''];
+        'free_ship_from' => '500000', 'bank_info' => '', 'low_stock' => '5', 'facebook' => '', 'zalo' => '', 'color' => '#1f4d3a', 'logo' => ''];
     return $all[$k] ?? $defaults[$k] ?? '';
 }
 
@@ -163,6 +163,20 @@ function save_logo(string $tmp, int $error, string $name): string {
 function contrast_white(string $hex): float {
     $c = array_map(function ($x) { $v = hexdec($x) / 255; return $v <= 0.04045 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4; }, str_split(substr($hex, 1), 2));
     return 1.05 / (0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2] + 0.05);
+}
+/** Chuẩn hoá link mạng xã hội; chỉ nhận đúng tên miền để không lưu link lạ. */
+function social_link(string $v, string $type): string {
+    if ($v === '') return '';
+    if ($type === 'zalo' && preg_match('/^\+?\d{9,15}$/', $n = preg_replace('/[\s.\-()]/', '', $v))) return 'https://zalo.me/' . ltrim($n, '+');
+    if (!preg_match('~^https?://~i', $v)) $v = 'https://' . $v;
+    $hosts = $type === 'zalo' ? 'zalo\.me' : '(facebook\.com|fb\.com|m\.me)';
+    if (!filter_var($v, FILTER_VALIDATE_URL) || !preg_match("~^https?://([a-z0-9-]+\.)*$hosts/.+~i", $v)) {
+        throw new AppError($type === 'zalo' ? 'Zalo chưa đúng. Nhập số điện thoại hoặc link zalo.me.' : 'Link Facebook chưa đúng. Ví dụ: https://facebook.com/tenshop.');
+    }
+    return $v;
+}
+function hotline_link(string $text): string {
+    return '<a class="hotline" href="tel:' . e(preg_replace('/[^\d+]/', '', setting('hotline'))) . '">' . e($text . setting('hotline')) . '</a>';
 }
 function brand_head(): string {
     $logo = setting('logo');

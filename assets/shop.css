@@ -48,3 +48,4 @@ footer{background:var(--soft);padding:28px 0}footer .wrap{display:flex;gap:8px 2
 @media(max-width:720px){.product,.checkout{grid-template-columns:minmax(0,1fr);gap:24px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}.search{order:3;flex-basis:100%}.search input{max-width:none}.top nav{gap:16px;font-size:14px;margin-left:auto}
 .line{grid-template-columns:72px 1fr auto}.line input,.line b{grid-row:2}.line input{grid-column:2}.line b{grid-column:3}h1{font-size:24px}}
 .brandlogo{height:40px;width:auto;max-width:200px;object-fit:contain;background:none;border-radius:0;display:block}
+.hotline{white-space:nowrap}.top .hotline{font-weight:700}

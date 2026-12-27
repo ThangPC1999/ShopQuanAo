@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/../app/bootstrap.php'; require ROOT . '/app/layout_admin.php';
 require_perm('admin');
-$fields = ['shop_name' => 'Tên shop', 'hotline' => 'Hotline', 'address' => 'Địa chỉ', 'shipping_fee' => 'Phí giao hàng (₫)', 'free_ship_from' => 'Miễn phí giao từ (₫, 0 là không áp dụng)', 'low_stock' => 'Báo sắp hết khi còn từ', 'bank_info' => 'Thông tin chuyển khoản'];
+$fields = ['shop_name' => 'Tên shop', 'hotline' => 'Hotline', 'address' => 'Địa chỉ', 'facebook' => 'Link Facebook', 'zalo' => 'Zalo (số điện thoại hoặc link)', 'shipping_fee' => 'Phí giao hàng (₫)', 'free_ship_from' => 'Miễn phí giao từ (₫, 0 là không áp dụng)', 'low_stock' => 'Báo sắp hết khi còn từ', 'bank_info' => 'Thông tin chuyển khoản'];
 $nums = ['shipping_fee', 'free_ship_from', 'low_stock'];
 if (is_post()) {
     try {
@@ -13,6 +13,7 @@ if (is_post()) {
                     if (in_array($k, $nums, true) && !preg_match('/^\d{1,9}$/', $vals[$k])) throw new AppError("$l phải là số.");
                 }
                 if ($vals['shop_name'] === '') throw new AppError('Hãy nhập tên shop.');
+                foreach (['facebook', 'zalo'] as $k) $vals[$k] = social_link($vals[$k], $k);
                 $color = strtolower(str_in($_POST, 'color', 7)) ?: setting('color');
                 if (!preg_match('/^#[0-9a-f]{6}$/', $color)) throw new AppError('Mã màu chưa đúng. Ví dụ: #1f4d3a.');
                 if (contrast_white($color) < 4.5) throw new AppError('Màu này quá sáng nên chữ trắng trên nút sẽ khó đọc. Hãy chọn màu đậm hơn.');

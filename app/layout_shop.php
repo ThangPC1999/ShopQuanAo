@@ -16,7 +16,7 @@ function shop_head(string $title): void {
 <header class="top"><div class="wrap">
   <a class="logo" href="<?= e(url()) ?>"><?= brand_name() ?></a>
   <form class="search" action="<?= e(url()) ?>" role="search"><input type="search" name="q" value="<?= e(str_in($_GET, 'q', 80)) ?>" placeholder="Tìm áo, quần, váy" aria-label="Tìm sản phẩm"></form>
-  <nav><a href="<?= e(url('order.php')) ?>">Tra cứu đơn</a><a href="<?= e(url('cart.php')) ?>">Giỏ hàng (<?= cart_count() ?>)</a></nav>
+  <nav><?= setting('hotline') !== '' ? hotline_link('Gọi ') : '' ?><a href="<?= e(url('order.php')) ?>">Tra cứu đơn</a><a href="<?= e(url('cart.php')) ?>">Giỏ hàng (<?= cart_count() ?>)</a></nav>
 </div></header>
 <main class="wrap"><?= flashes() ?>
 <?php }
@@ -25,7 +25,8 @@ function shop_foot(): void { ?>
 <footer><div class="wrap">
   <strong><?= e(setting('shop_name')) ?></strong>
   <?php if (setting('address')): ?><span><?= e(setting('address')) ?></span><?php endif ?>
-  <?php if (setting('hotline')): ?><a href="tel:<?= e(preg_replace('/[^\d+]/', '', setting('hotline'))) ?>">Hotline <?= e(setting('hotline')) ?></a><?php endif ?>
+  <?php if (setting('hotline')): ?><?= hotline_link('Hotline ') ?><?php endif ?>
+  <?php foreach (['facebook' => 'Facebook', 'zalo' => 'Zalo'] as $k => $l): if (setting($k)): ?><a href="<?= e(setting($k)) ?>" target="_blank" rel="noopener"><?= $l ?></a><?php endif; endforeach ?>
 </div></footer>
 </body></html>
 <?php }
