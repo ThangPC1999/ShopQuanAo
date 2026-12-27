@@ -1,0 +1,8 @@
+# Chứa mật khẩu database - KHÔNG BAO GIỜ đưa lên GitHub
+config.php
+# Ảnh sản phẩm do nhân viên tải lên, chỉ nằm trên hosting
+uploads/*
+!uploads/.htaccess
+.vscode/
+error_log
+*.log
