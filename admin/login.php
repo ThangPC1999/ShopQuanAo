@@ -19,6 +19,6 @@ if (is_post()) {
         $error = 'Email hoặc mật khẩu không đúng.';
     }
 } ?>
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Đăng nhập nhân viên</title><link rel="stylesheet" href="<?= e(asset('assets/admin.css')) ?>"></head>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Đăng nhập nhân viên</title><link rel="stylesheet" href="<?= e(asset('assets/admin.css')) ?>"><?= brand_head() ?></head>
 <body><main class="login"><h1>Đăng nhập nhân viên</h1><?php if ($error): ?><p class="flash err" role="alert"><?= e($error) ?></p><?php endif ?>
 <form method="post" class="stack"><?= csrf_field() ?><label>Email <input name="email" type="email" value="<?= e($email) ?>" required autocomplete="username" autofocus></label><label>Mật khẩu <input name="password" type="password" required autocomplete="current-password"></label><button class="btn">Đăng nhập</button></form></main></body></html>

@@ -8,8 +8,8 @@ function admin_head(string $title): void {
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title><?= e($title) ?> | Quản trị</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="<?= e(asset('assets/admin.css')) ?>"><link rel="icon" href="<?= e(url('assets/placeholder.svg')) ?>"></head>
-<body><header class="bar"><a class="brand" href="<?= e(url()) ?>" title="Xem trang bán hàng"><?= e(setting('shop_name')) ?></a>
+<link rel="stylesheet" href="<?= e(asset('assets/admin.css')) ?>"><?= brand_head() ?></head>
+<body><header class="bar"><a class="brand" href="<?= e(url()) ?>" title="Xem trang bán hàng"><?= brand_name() ?></a>
 <nav><?php foreach ($menu as [$file, $label, $perm]) if (can($perm)): ?><a href="<?= e(url("admin/$file")) ?>" <?= $active === $file ? 'aria-current="page"' : '' ?>><?= $label ?></a><?php endif ?></nav>
 <div class="me"><a href="<?= e(url('admin/account.php')) ?>"><?= e($u['name']) ?></a><form method="post" action="<?= e(url('admin/logout.php')) ?>"><?= csrf_field() ?><button class="link">Đăng xuất</button></form></div></header>
 <main><?= flashes() ?><h1><?= e($title) ?></h1>

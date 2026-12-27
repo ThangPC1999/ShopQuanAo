@@ -10,11 +10,11 @@ function shop_head(string $title): void {
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="<?= e(asset('assets/shop.css')) ?>">
-<link rel="icon" href="<?= e(url('assets/placeholder.svg')) ?>">
+<?= brand_head() ?>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="logo" href="<?= e(url()) ?>"><?= e($shop) ?></a>
+  <a class="logo" href="<?= e(url()) ?>"><?= brand_name() ?></a>
   <form class="search" action="<?= e(url()) ?>" role="search"><input type="search" name="q" value="<?= e(str_in($_GET, 'q', 80)) ?>" placeholder="Tìm áo, quần, váy" aria-label="Tìm sản phẩm"></form>
   <nav><a href="<?= e(url('order.php')) ?>">Tra cứu đơn</a><a href="<?= e(url('cart.php')) ?>">Giỏ hàng (<?= cart_count() ?>)</a></nav>
 </div></header>

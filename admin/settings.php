@@ -13,7 +13,15 @@ if (is_post()) {
                     if (in_array($k, $nums, true) && !preg_match('/^\d{1,9}$/', $vals[$k])) throw new AppError("$l phải là số.");
                 }
                 if ($vals['shop_name'] === '') throw new AppError('Hãy nhập tên shop.');
+                $color = strtolower(str_in($_POST, 'color', 7)) ?: setting('color');
+                if (!preg_match('/^#[0-9a-f]{6}$/', $color)) throw new AppError('Mã màu chưa đúng. Ví dụ: #1f4d3a.');
+                if (contrast_white($color) < 4.5) throw new AppError('Màu này quá sáng nên chữ trắng trên nút sẽ khó đọc. Hãy chọn màu đậm hơn.');
+                $vals['color'] = $color;
+                $old = setting('logo'); $up = $_FILES['logo'] ?? null;
+                if ($up && is_string($up['name']) && $up['error'] !== UPLOAD_ERR_NO_FILE) $vals['logo'] = save_logo($up['tmp_name'], $up['error'], $up['name']);
+                elseif (isset($_POST['del_logo'])) $vals['logo'] = '';
                 foreach ($vals as $k => $v) q('INSERT INTO settings (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)', [$k, $v]);
+                if ($old !== '' && isset($vals['logo'])) delete_image_files($old);
                 flash('Đã lưu cài đặt.');
                 break;
             case 'cat':
@@ -28,8 +36,13 @@ if (is_post()) {
     redirect('admin/settings.php');
 }
 admin_head('Cài đặt'); ?>
-<div class="two"><section class="panel"><h2>Thông tin shop</h2><form method="post" class="stack"><?= csrf_field() ?><input type="hidden" name="do" value="save">
-<?php foreach ($fields as $k => $l): ?><label><?= $l ?> <?php if ($k === 'bank_info'): ?><textarea name="bank_info" rows="4" placeholder="Ngân hàng, số tài khoản, chủ tài khoản. Để trống nếu chỉ nhận COD."><?= e(setting($k)) ?></textarea><?php else: ?><input name="<?= $k ?>" value="<?= e(setting($k)) ?>" <?= in_array($k, $nums, true) ? 'type="number" min="0" required' : '' ?>><?php endif ?></label><?php endforeach ?><button class="btn">Lưu cài đặt</button></form></section>
+<div class="two"><section class="panel"><h2>Thông tin shop</h2><form method="post" class="stack" enctype="multipart/form-data"><?= csrf_field() ?><input type="hidden" name="do" value="save">
+<?php foreach ($fields as $k => $l): ?><label><?= $l ?> <?php if ($k === 'bank_info'): ?><textarea name="bank_info" rows="4" placeholder="Ngân hàng, số tài khoản, chủ tài khoản. Để trống nếu chỉ nhận COD."><?= e(setting($k)) ?></textarea><?php else: ?><input name="<?= $k ?>" value="<?= e(setting($k)) ?>" <?= in_array($k, $nums, true) ? 'type="number" min="0" required' : '' ?>><?php endif ?></label><?php endforeach ?>
+<label>Màu chủ đạo <input type="color" name="color" value="<?= e(setting('color')) ?>"></label>
+<label>Logo <input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>
+<?php if (setting('logo')): ?><div class="logobox"><?= brand_name() ?></div><label class="check"><input type="checkbox" name="del_logo"> Xoá logo, dùng lại tên shop</label><?php endif ?>
+<p class="muted">Logo thay cho tên shop trên thanh đầu trang. Nên dùng PNG nền trong suốt, nét màu sáng vì thanh đầu trang có màu chủ đạo.</p>
+<button class="btn">Lưu cài đặt</button></form></section>
 <section class="panel"><h2>Danh mục sản phẩm</h2><?php foreach (rows('SELECT * FROM categories ORDER BY name') as $c): ?><form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="do" value="cat"><input type="hidden" name="id" value="<?= $c['id'] ?>"><input name="name" value="<?= e($c['name']) ?>" required aria-label="Tên danh mục"><button class="btn ghost">Đổi tên</button><button class="link" name="del" value="1" onclick="return confirm('Xoá danh mục này?')">Xoá</button></form><?php endforeach ?>
 <form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="do" value="cat"><input name="name" placeholder="Danh mục mới" required aria-label="Danh mục mới"><button class="btn">Thêm</button></form></section></div>
 <?php admin_foot();

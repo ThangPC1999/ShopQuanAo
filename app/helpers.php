@@ -56,7 +56,7 @@ function setting(string $k): string {
     static $all;
     $all ??= array_column(rows('SELECT k, v FROM settings'), 'v', 'k');
     $defaults = ['shop_name' => 'Shop Quần Áo', 'hotline' => '', 'address' => '', 'shipping_fee' => '30000',
-        'free_ship_from' => '500000', 'bank_info' => '', 'low_stock' => '5'];
+        'free_ship_from' => '500000', 'bank_info' => '', 'low_stock' => '5', 'color' => '#1f4d3a', 'logo' => ''];
     return $all[$k] ?? $defaults[$k] ?? '';
 }
 
@@ -116,8 +116,8 @@ function require_perm(string $perm): array {
 function img_url(?string $file, bool $thumb = true): string {
     return $file ? url('uploads/' . ($thumb ? 's_' : '') . $file) : url('assets/placeholder.svg');
 }
-/** Đọc, xoay đúng chiều, thu nhỏ và ghi lại thành JPEG (loại bỏ mọi nội dung lạ trong file gốc). */
-function save_image(string $tmp, int $error, string $name): string {
+/** Kiểm tra file tải lên và đọc thành ảnh GD, đã xoay đúng chiều. */
+function read_image(string $tmp, int $error, string $name): GdImage {
     if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) throw new AppError("Ảnh \"$name\" quá lớn (tối đa 16 MB).");
     if ($error !== UPLOAD_ERR_OK || !is_uploaded_file($tmp)) throw new AppError("Không tải được ảnh \"$name\". Hãy thử lại.");
     $info = @getimagesize($tmp);
@@ -130,6 +130,11 @@ function save_image(string $tmp, int $error, string $name): string {
         $angle = [3 => 180, 6 => -90, 8 => 90][(@exif_read_data($tmp) ?: [])['Orientation'] ?? 0] ?? 0;
         if ($angle) $src = imagerotate($src, $angle, 0);
     }
+    return $src;
+}
+/** Thu nhỏ và ghi lại thành JPEG (loại bỏ mọi nội dung lạ trong file gốc). */
+function save_image(string $tmp, int $error, string $name): string {
+    $src = read_image($tmp, $error, $name);
     $file = bin2hex(random_bytes(12)) . '.jpg';
     foreach (['' => 1600, 's_' => 700] as $prefix => $max) {
         $w = imagesx($src); $h = imagesy($src);
@@ -141,6 +146,31 @@ function save_image(string $tmp, int $error, string $name): string {
         if (!imagejpeg($dst, ROOT . '/uploads/' . $prefix . $file, 85)) throw new AppError('Không ghi được ảnh. Kiểm tra quyền ghi của thư mục uploads.');
     }
     return $file;
+}
+/** Logo lưu dạng PNG để giữ nền trong suốt. */
+function save_logo(string $tmp, int $error, string $name): string {
+    $src = read_image($tmp, $error, $name);
+    $w = imagesx($src); $h = imagesy($src); $r = min(1, 600 / $w, 160 / $h);
+    $nw = max(1, (int)round($w * $r)); $nh = max(1, (int)round($h * $r));
+    $dst = imagecreatetruecolor($nw, $nh);
+    imagealphablending($dst, false); imagesavealpha($dst, true);
+    imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $h);
+    $file = 'logo-' . bin2hex(random_bytes(8)) . '.png';
+    if (!imagepng($dst, ROOT . '/uploads/' . $file)) throw new AppError('Không ghi được logo. Kiểm tra quyền ghi của thư mục uploads.');
+    return $file;
+}
+/** Độ tương phản của màu nền với chữ trắng (chuẩn WCAG, cần từ 4,5 để dễ đọc). */
+function contrast_white(string $hex): float {
+    $c = array_map(function ($x) { $v = hexdec($x) / 255; return $v <= 0.04045 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4; }, str_split(substr($hex, 1), 2));
+    return 1.05 / (0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2] + 0.05);
+}
+function brand_head(): string {
+    $logo = setting('logo');
+    return '<style>:root{--green:' . e(setting('color')) . '}</style><link rel="icon" href="' . e($logo ? url('uploads/' . $logo) : url('assets/placeholder.svg')) . '">';
+}
+function brand_name(): string {
+    $logo = setting('logo');
+    return $logo ? '<img class="brandlogo" src="' . e(url('uploads/' . $logo)) . '" alt="' . e(setting('shop_name')) . '">' : e(setting('shop_name'));
 }
 function delete_image_files(string $file): void {
     foreach (['', 's_'] as $p) @unlink(ROOT . '/uploads/' . $p . basename($file));
